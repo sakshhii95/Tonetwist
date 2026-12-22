@@ -51,7 +51,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (language && language !== "en") {
-      const lingo = new LingoDotDevEngine({ apiKey: process.env.LINGODOTDEV_API_KEY });
+      const lingo = new LingoDotDevEngine({
+  apiKey: process.env.LINGODOTDEV_API_KEY,
+  engineId: process.env.LINGODOTDEV_ENGINE_ID,
+});
       const translated = await lingo.localizeText(result, {
         sourceLocale: "en",
         targetLocale: language,
