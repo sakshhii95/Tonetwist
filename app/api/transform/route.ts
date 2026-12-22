@@ -32,17 +32,23 @@ export async function POST(req: NextRequest) {
     const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
     const completion = await groq.chat.completions.create({
-     model: "openai/gpt-oss-20b",
+      model: "openai/gpt-oss-20b",
       messages: [
         {
           role: "user",
           content: `${vibePrompt}${tonePrompt}\n\nOriginal text: "${text}"\n\nRespond with ONLY the rewritten text, nothing else.`,
         },
       ],
-      max_tokens: 500,
+      reasoning_effort: "low",
+      max_completion_tokens: 2000,
     });
 
-    let result = completion.choices[0]?.message?.content || "Something went wrong!";
+    let result = completion.choices[0]?.message?.content?.trim() ?? "";
+
+    if (!result) {
+      console.error("Empty model response:", completion.choices[0]?.finish_reason);
+      return NextResponse.json({ result: "Something went wrong!" }, { status: 502 });
+    }
 
     if (language && language !== "en") {
       const lingo = new LingoDotDevEngine({ apiKey: process.env.LINGODOTDEV_API_KEY });
